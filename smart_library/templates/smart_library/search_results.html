@@ -1,0 +1,71 @@
+{% extends 'smart_library/base.html' %}
+
+{% block title %}Search Results - Smart Library{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <h1 class="page-title">🔍 Search Results</h1>
+    
+    {% if search_query %}
+    <div class="alert alert-info">
+        Found <strong>{{ result_count }}</strong> result(s) for "<strong>{{ search_query }}</strong>"
+    </div>
+    {% endif %}
+    
+    {% if results %}
+    <div class="asset-grid">
+        {% for asset in results %}
+        <div class="asset-card">
+            <div class="asset-card-header">
+                <div>
+                    <div class="asset-card-title">{{ asset.title }}</div>
+                </div>
+            </div>
+            <div class="asset-card-body">
+                <div class="asset-card-author">by {{ asset.author }}</div>
+                
+                <div class="asset-card-meta">
+                    <span class="asset-type">{{ asset.get_asset_type_display }}</span>
+                    <span class="asset-status status-{{ asset.status }}">{{ asset.get_status_display }}</span>
+                </div>
+                
+                {% if asset.publication_date %}
+                <div class="asset-card-meta" style="font-size: 0.85rem; color: #999;">
+                    <span>Published: {{ asset.publication_date|date:"Y" }}</span>
+                </div>
+                {% endif %}
+                
+                {% if asset.category %}
+                <div class="asset-card-meta" style="font-size: 0.85rem;">
+                    <span>📁 {{ asset.category.name }}</span>
+                </div>
+                {% endif %}
+                
+                {% if asset.description %}
+                <div style="font-size: 0.9rem; color: #666; margin: 0.75rem 0; line-height: 1.4;">
+                    {{ asset.description|truncatewords:15 }}
+                </div>
+                {% endif %}
+                
+                <div class="asset-card-meta" style="font-size: 0.85rem; margin-top: 0.5rem;">
+                    <span>👁️ {{ asset.views }} views</span>
+                    <span>⭐ {{ asset.rating }}/5</span>
+                </div>
+                
+                <a href="{% url 'smart_library:asset_detail' asset.id %}" class="view-btn">View Details</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-results">
+        {% if search_query %}
+            <p>No results found for "<strong>{{ search_query }}</strong>".</p>
+            <p>Try using different keywords or check the spelling.</p>
+        {% else %}
+            <p>Enter a search term above to find assets.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

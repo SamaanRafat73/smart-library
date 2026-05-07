@@ -1,0 +1,123 @@
+{% extends 'smart_library/base.html' %}
+
+{% block title %}Asset List - Smart Library{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <h1 class="page-title">Library Assets</h1>
+    
+    {% if search_query %}
+    <div class="alert alert-info">
+        Found <strong>{{ total_results }}</strong> result(s) for "<strong>{{ search_query }}</strong>"
+    </div>
+    {% endif %}
+    
+    <!-- Filters Section -->
+    <form method="get" class="filters" id="filterForm">
+        <div class="filter-group">
+            <label for="search">Search</label>
+            <input type="text" name="search" id="search" value="{{ search_query }}" placeholder="Title, author, publisher...">
+        </div>
+        
+        <div class="filter-group">
+            <label for="type">Asset Type</label>
+            <select name="type" id="type">
+                <option value="">All Types</option>
+                <option value="book" {% if selected_type == 'book' %}selected{% endif %}>Physical Book</option>
+                <option value="ebook" {% if selected_type == 'ebook' %}selected{% endif %}>E-Book</option>
+                <option value="journal" {% if selected_type == 'journal' %}selected{% endif %}>Journal</option>
+                <option value="audio" {% if selected_type == 'audio' %}selected{% endif %}>Audio Book</option>
+                <option value="video" {% if selected_type == 'video' %}selected{% endif %}>Video</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="category">Category</label>
+            <select name="category" id="category">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}" {% if selected_category|stringformat:"s" == category.id|stringformat:"s" %}selected{% endif %}>
+                    {{ category.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="status">Status</label>
+            <select name="status" id="status">
+                <option value="">Available Only</option>
+                <option value="available" {% if selected_status == 'available' %}selected{% endif %}>Available</option>
+                <option value="checked_out" {% if selected_status == 'checked_out' %}selected{% endif %}>Checked Out</option>
+                <option value="archived" {% if selected_status == 'archived' %}selected{% endif %}>Archived</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="sort">Sort By</label>
+            <select name="sort" id="sort">
+                <option value="-publication_date" {% if selected_sort == '-publication_date' %}selected{% endif %}>Newest First</option>
+                <option value="publication_date" {% if selected_sort == 'publication_date' %}selected{% endif %}>Oldest First</option>
+                <option value="title" {% if selected_sort == 'title' %}selected{% endif %}>Title (A-Z)</option>
+                <option value="-title" {% if selected_sort == '-title' %}selected{% endif %}>Title (Z-A)</option>
+                <option value="-views" {% if selected_sort == '-views' %}selected{% endif %}>Most Popular</option>
+                <option value="-rating" {% if selected_sort == '-rating' %}selected{% endif %}>Highest Rated</option>
+            </select>
+        </div>
+        
+        <button type="submit" class="btn" style="align-self: flex-end;">Filter</button>
+    </form>
+    
+    <!-- Results Info -->
+    <div class="result-info">
+        Showing <strong>{{ total_results }}</strong> asset(s)
+    </div>
+    
+    <!-- Assets Grid -->
+    {% if assets %}
+    <div class="asset-grid">
+        {% for asset in assets %}
+        <div class="asset-card">
+            <div class="asset-card-header">
+                <div>
+                    <div class="asset-card-title">{{ asset.title }}</div>
+                </div>
+            </div>
+            <div class="asset-card-body">
+                <div class="asset-card-author">by {{ asset.author }}</div>
+                
+                <div class="asset-card-meta">
+                    <span class="asset-type">{{ asset.get_asset_type_display }}</span>
+                    <span class="asset-status status-{{ asset.status }}">{{ asset.get_status_display }}</span>
+                </div>
+                
+                {% if asset.publication_date %}
+                <div class="asset-card-meta" style="font-size: 0.85rem; color: #999;">
+                    <span>Published: {{ asset.publication_date|date:"Y" }}</span>
+                </div>
+                {% endif %}
+                
+                {% if asset.category %}
+                <div class="asset-card-meta" style="font-size: 0.85rem;">
+                    <span>📁 {{ asset.category.name }}</span>
+                </div>
+                {% endif %}
+                
+                <div class="asset-card-meta" style="font-size: 0.85rem; margin-top: 0.5rem;">
+                    <span>👁️ {{ asset.views }} views</span>
+                    <span>⭐ {{ asset.rating }}/5</span>
+                </div>
+                
+                <a href="{% url 'smart_library:asset_detail' asset.id %}" class="view-btn">View Details</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-results">
+        <p>No assets found matching your criteria.</p>
+        <p>Try adjusting your search or filters.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

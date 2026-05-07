@@ -1,0 +1,57 @@
+{% extends 'smart_library/base.html' %}
+
+{% block title %}Categories - Smart Library{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <h1 class="page-title">📂 Browse by Category</h1>
+    
+    {% if category_data %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+        {% for item in category_data %}
+        <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);">
+            <!-- Category Header -->
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem;">
+                <h3 style="font-size: 1.3rem; margin-bottom: 0.5rem;">{{ item.category.name }}</h3>
+                <p style="opacity: 0.9; font-size: 0.9rem;">{{ item.total_count }} asset{{ item.total_count|pluralize }}</p>
+            </div>
+            
+            <!-- Category Description -->
+            {% if item.category.description %}
+            <div style="padding: 1rem; border-bottom: 1px solid #e0e0e0; font-size: 0.9rem; color: #666;">
+                {{ item.category.description }}
+            </div>
+            {% endif %}
+            
+            <!-- Assets List -->
+            <div style="padding: 1rem;">
+                {% if item.assets %}
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem;">
+                    {% for asset in item.assets %}
+                    <a href="{% url 'smart_library:asset_detail' asset.id %}" style="text-decoration: none; color: inherit; padding: 0.75rem; background: #f9f9f9; border-radius: 4px; transition: background-color 0.3s;" 
+                       onmouseover="this.style.backgroundColor='#e3f2fd'" 
+                       onmouseout="this.style.backgroundColor='#f9f9f9'">
+                        <div style="font-weight: 600; font-size: 0.95rem;">{{ asset.title }}</div>
+                        <div style="font-size: 0.85rem; color: #666;">{{ asset.author }}</div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <!-- View All Button -->
+                <a href="{% url 'smart_library:asset_list' %}?category={{ item.category.id }}" style="display: block; text-align: center; padding: 0.75rem; background-color: #667eea; color: white; text-decoration: none; border-radius: 4px; font-weight: 600; transition: background-color 0.3s;" 
+                   onmouseover="this.style.backgroundColor='#764ba2'" 
+                   onmouseout="this.style.backgroundColor='#667eea'">
+                    View All ({{ item.total_count }})
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-results">
+        <p>No categories available yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

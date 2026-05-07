@@ -1,0 +1,154 @@
+{% extends 'smart_library/base.html' %}
+
+{% block title %}Dashboard - Smart Library{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <h1 class="page-title">📊 Library Dashboard</h1>
+    
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_assets }}</div>
+            <div class="stat-label">Total Assets</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ available_assets }}</div>
+            <div class="stat-label">Available Assets</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ checked_out }}</div>
+            <div class="stat-label">Checked Out</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ categories }}</div>
+            <div class="stat-label">Categories</div>
+        </div>
+    </div>
+    
+    <!-- Main Dashboard Content -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+        <!-- Left Column -->
+        <div>
+            <!-- Popular Assets -->
+            {% if popular_assets %}
+            <div style="background: white; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);">
+                <h3 style="margin-bottom: 1.5rem; color: #667eea; display: flex; align-items: center; gap: 0.5rem;">
+                    📈 Most Popular Assets
+                </h3>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% for asset in popular_assets %}
+                    <div style="padding: 1rem; background: #f9f9f9; border-radius: 4px; border-left: 4px solid #667eea;">
+                        <a href="{% url 'smart_library:asset_detail' asset.id %}" style="text-decoration: none; color: inherit;">
+                            <div style="font-weight: bold; margin-bottom: 0.25rem;">{{ asset.title }}</div>
+                            <div style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem;">by {{ asset.author }}</div>
+                            <div style="font-size: 0.85rem; color: #999;">
+                                👁️ {{ asset.views }} views | ⭐ {{ asset.rating }}/5
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- New Assets -->
+            {% if new_assets %}
+            <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);">
+                <h3 style="margin-bottom: 1.5rem; color: #667eea; display: flex; align-items: center; gap: 0.5rem;">
+                    ✨ Recently Added
+                </h3>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    {% for asset in new_assets %}
+                    <div style="padding: 1rem; background: #f9f9f9; border-radius: 4px; border-left: 4px solid #764ba2;">
+                        <a href="{% url 'smart_library:asset_detail' asset.id %}" style="text-decoration: none; color: inherit;">
+                            <div style="font-weight: bold; margin-bottom: 0.25rem;">{{ asset.title }}</div>
+                            <div style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem;">by {{ asset.author }}</div>
+                            <div style="font-size: 0.85rem; color: #999;">
+                                📅 Added {{ asset.date_added|date:"M d, Y" }}
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Right Column -->
+        <div>
+            <!-- Recent Checkouts -->
+            {% if recent_checkouts %}
+            <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); height: fit-content;">
+                <h3 style="margin-bottom: 1.5rem; color: #667eea; display: flex; align-items: center; gap: 0.5rem;">
+                    📤 Recent Checkouts
+                </h3>
+                <div style="overflow-y: auto; max-height: 600px;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background-color: #f0f0f0; border-bottom: 2px solid #667eea; position: sticky; top: 0;">
+                                <th style="padding: 0.75rem; text-align: left; font-weight: 600;">Asset</th>
+                                <th style="padding: 0.75rem; text-align: left; font-weight: 600;">User</th>
+                                <th style="padding: 0.75rem; text-align: left; font-weight: 600;">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for checkout in recent_checkouts %}
+                            <tr style="border-bottom: 1px solid #e0e0e0;">
+                                <td style="padding: 0.75rem;">
+                                    <a href="{% url 'smart_library:asset_detail' checkout.asset.id %}" style="color: #667eea; text-decoration: none;">
+                                        {{ checkout.asset.title|truncatewords:3 }}
+                                    </a>
+                                </td>
+                                <td style="padding: 0.75rem;">{{ checkout.user_name|truncatewords:2 }}</td>
+                                <td style="padding: 0.75rem; font-size: 0.9rem; color: #666;">
+                                    {{ checkout.checkout_date|date:"M d" }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div style="margin-top: 3rem; padding: 2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; color: white;">
+        <h3 style="margin-bottom: 1.5rem; font-size: 1.3rem;">Quick Actions</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <a href="{% url 'smart_library:asset_list' %}" style="display: block; padding: 1rem; background: rgba(255, 255, 255, 0.2); border-radius: 4px; color: white; text-decoration: none; text-align: center; transition: background-color 0.3s;" 
+               onmouseover="this.style.backgroundColor='rgba(255, 255, 255, 0.3)'" 
+               onmouseout="this.style.backgroundColor='rgba(255, 255, 255, 0.2)'">
+                🔍 Browse All Assets
+            </a>
+            <a href="{% url 'smart_library:category_list' %}" style="display: block; padding: 1rem; background: rgba(255, 255, 255, 0.2); border-radius: 4px; color: white; text-decoration: none; text-align: center; transition: background-color 0.3s;" 
+               onmouseover="this.style.backgroundColor='rgba(255, 255, 255, 0.3)'" 
+               onmouseout="this.style.backgroundColor='rgba(255, 255, 255, 0.2)'">
+                📚 View by Category
+            </a>
+            <a href="{% url 'admin:smart_library_asset_add' %}" style="display: block; padding: 1rem; background: rgba(255, 255, 255, 0.2); border-radius: 4px; color: white; text-decoration: none; text-align: center; transition: background-color 0.3s;" 
+               onmouseover="this.style.backgroundColor='rgba(255, 255, 255, 0.3)'" 
+               onmouseout="this.style.backgroundColor='rgba(255, 255, 255, 0.2)'">
+                ➕ Add New Asset
+            </a>
+            <a href="{% url 'admin:index' %}" style="display: block; padding: 1rem; background: rgba(255, 255, 255, 0.2); border-radius: 4px; color: white; text-decoration: none; text-align: center; transition: background-color 0.3s;" 
+               onmouseover="this.style.backgroundColor='rgba(255, 255, 255, 0.3)'" 
+               onmouseout="this.style.backgroundColor='rgba(255, 255, 255, 0.2)'">
+                ⚙️ Manage Library
+            </a>
+        </div>
+    </div>
+    
+    <!-- Info Section -->
+    <div style="margin-top: 2rem; padding: 1.5rem; background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 4px;">
+        <h4 style="color: #1565c0; margin-bottom: 0.5rem;">📌 About Smart Library</h4>
+        <p style="color: #0d47a1; line-height: 1.6;">
+            The Smart Library & Digital Asset Manager is a comprehensive system for managing both digital and physical library assets. 
+            Use the search functionality to find assets by title, author, or keyword. Filter by asset type, category, or availability status. 
+            View detailed information about each asset including publication date, location, and checkout history.
+        </p>
+    </div>
+</div>
+{% endblock %}
